@@ -200,8 +200,22 @@ export async function POST(request: Request) {
       signal: controller.signal,
     });
     if (!response.ok) {
+      const errorText = await response.text();
+
+      console.error("Mimi AI provider error:", {
+        status: response.status,
+        statusText: response.statusText,
+        body: errorText,
+        providerUrl,
+        model,
+      });
+
       return Response.json(
-        { error: "Mimi Coach could not answer just now. Please try again." },
+        {
+          error: "Mimi Coach provider error.",
+          providerStatus: response.status,
+          providerMessage: errorText.slice(0, 1000),
+        },
         { status: 502 },
       );
     }
